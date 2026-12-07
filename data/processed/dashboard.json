@@ -1,5 +1,5 @@
 {
-  "generated_at": null,
+  "generated_at": "2026-12-07T00:39:58+00:00",
   "stats": {
     "nedis_rows": 0,
     "facility_count": 0,
@@ -8,18 +8,24 @@
   "nedis": [],
   "facilities": [],
   "beds": [],
-  "api_status": {},
+  "api_status": {
+    "OpenAPI": {
+      "ok": false,
+      "error": "DATA_GO_KR_SERVICE_KEY Secret 미등록"
+    }
+  },
   "sources": [
     {
       "name": "응급의료통계포털 · NEDIS",
-      "note": "공개 통계표 데이터는 아직 추가되지 않았습니다."
+      "note": "공개 통계표 CSV를 data/raw/nedis/에 저장해 연도별·지역별로 정리합니다."
     },
     {
       "name": "국립중앙의료원 응급의료 OpenAPI",
-      "note": "GitHub Actions Secret에 API 키를 설정한 뒤 workflow를 실행하세요."
+      "note": "서비스 키가 설정되면 기관 목록과 응급실 가용병상 조회를 요청합니다."
     }
   ],
   "notes": [
-    "이 파일은 실제 통계 값이 아니라 초기 화면 표시용 빈 데이터 구조입니다."
+    "NEDIS 집계는 포털에서 내려받은 공개 통계표를 사용합니다. 해당 포털의 비공개 조회나 개인별 응급진료기록은 수집하지 않습니다.",
+    "실시간 가용병상·기관 정보는 수집 시점의 스냅샷이며 실제 수용 여부를 보장하지 않습니다."
   ]
 }
