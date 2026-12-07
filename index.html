@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한국 응급의료 현황 | LJY_emedis</title>
+  <meta name="description" content="응급의료통계포털 NEDIS 통계와 전국 응급의료기관의 공개 현황을 살펴봅니다.">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--ink:#102a43;--muted:#627d98;--bg:#f3f7fb;--card:#fff;--line:#d9e2ec;--blue:#1769aa;--teal:#148a8a;--orange:#e08a27}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+    header{padding:36px max(20px,calc((100% - 1180px)/2));background:linear-gradient(120deg,#092c4c,#1769aa);color:#fff}
+    header .eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;opacity:.8}h1{margin:8px 0;font-size:clamp(26px,4vw,42px)}header p{max-width:780px;margin:0;color:#e6f3ff}
+    main{max-width:1180px;margin:24px auto;padding:0 18px 48px}.status{padding:12px 16px;border:1px solid #c6e4ef;background:#eaf7fb;border-radius:12px;margin:0 0 18px;color:#194f70}
+    nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 15px;border-radius:999px;cursor:pointer;font-weight:650}.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
+    section.panel{display:none}section.panel.active{display:block}.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}.charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 16px #183b5610;min-width:0}.label{color:var(--muted);font-size:13px}.value{font-size:28px;font-weight:750;margin-top:4px}.sub{font-size:12px;color:var(--muted);margin-top:2px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 12px}
+    .chart-wrap{height:310px;position:relative}.wide{grid-column:1/-1}.empty{padding:24px;border:1px dashed #9fb3c8;border-radius:12px;color:var(--muted);background:#f8fbfd}
+    .table-wrap{overflow:auto;max-height:540px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 10px;white-space:nowrap}th{position:sticky;top:0;background:#f4f8fb;color:#486581}
+    .source{font-size:13px;color:var(--muted)}a{color:var(--blue)}footer{max-width:1180px;margin:auto;padding:0 18px 32px;color:var(--muted);font-size:12px}
+    @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.wide{grid-column:auto}.chart-wrap{height:270px}}
+  </style>
+</head>
+<body>
+<header><div class="eyebrow">Emergency Medical Services · Republic of Korea</div><h1>한국 응급의료 현황</h1><p>응급실 이용과 중증응급질환, 응급의료기관의 시설·인력·장비 및 지역 차이를 공개 통계로 살펴봅니다.</p></header>
+<main>
+  <div id="status" class="status">데이터 파일을 불러오는 중입니다.</div>
+  <nav aria-label="대시보드 탭">
+    <button class="tab active" data-tab="overview">전체 개괄</button>
+    <button class="tab" data-tab="use">응급실 이용</button>
+    <button class="tab" data-tab="severe">중증응급질환</button>
+    <button class="tab" data-tab="resources">시설·인력·장비</button>
+    <button class="tab" data-tab="region">지역별 비교</button>
+  </nav>
+  <section id="overview" class="panel active">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="grid charts">
+      <article class="card"><h2>응급실 이용 추이</h2><div class="chart-wrap"><canvas id="trend"></canvas></div></article>
+      <article class="card"><h2>기관 유형별 분포</h2><div class="chart-wrap"><canvas id="types"></canvas></div></article>
+      <article class="card wide"><h2>수집 범위와 최신 정보</h2><div id="overviewNote" class="source"></div></article>
+    </div>
+  </section>
+  <section id="use" class="panel"><article class="card"><h2>연도별 응급실 이용 지표</h2><div class="chart-wrap"><canvas id="useChart"></canvas></div><div id="useEmpty" class="empty" hidden>아직 NEDIS 응급실 이용 집계자료가 없습니다. 응급의료통계포털에서 공개 통계표를 CSV로 내려받아 data/raw/nedis/에 추가하고 수집 workflow를 실행하세요.</div><div class="table-wrap"><table id="useTable"></table></div></article></section>
+  <section id="severe" class="panel"><article class="card"><h2>중증응급질환 지표</h2><div class="chart-wrap"><canvas id="severeChart"></canvas></div><div id="severeEmpty" class="empty" hidden>아직 중증응급질환 통계자료가 없습니다. 응급의료통계포털의 공개 통계표를 추가하면 지표와 지역 비교가 표시됩니다.</div><div class="table-wrap"><table id="severeTable"></table></div></article></section>
+  <section id="resources" class="panel"><div class="grid charts"><article class="card"><h2>기관 유형별 응급의료기관</h2><div class="chart-wrap"><canvas id="facilityChart"></canvas></div></article><article class="card"><h2>기관정보 표본</h2><div class="table-wrap"><table id="facilityTable"></table></div></article><article class="card wide"><h2>시설·인력·장비 통계</h2><div id="resourceEmpty" class="empty" hidden>시설·인력·장비의 연도별·지역별 집계는 통계포털 공개표를 추가한 뒤 표시됩니다. 기관 API의 실시간 병상과 기관 기본 정보는 별도 표로 제공합니다.</div><div class="chart-wrap"><canvas id="resourceChart"></canvas></div><div class="table-wrap"><table id="resourceTable"></table></div></article></div></section>
+  <section id="region" class="panel"><div class="grid charts"><article class="card wide"><h2>지역별 응급의료기관 수</h2><div class="chart-wrap"><canvas id="regionChart"></canvas></div></article><article class="card wide"><h2>지역별 공개 통계</h2><div class="table-wrap"><table id="regionTable"></table></div><div id="regionEmpty" class="empty" hidden>지역별 공개 집계자료가 추가되면 지역 비교가 표시됩니다.</div></article></div></section>
+</main>
+<footer>출처: <a href="https://e-medis.nemc.or.kr/" target="_blank" rel="noreferrer">응급의료통계포털</a> · <a href="https://www.data.go.kr/data/15000563/openapi.do" target="_blank" rel="noreferrer">공공데이터포털 국립중앙의료원 응급의료기관 정보 조회 서비스</a>. 실시간 병상·수용 정보는 변동 가능하며 실제 수용 여부를 보장하지 않습니다. 위급 시 119에 연락하세요.</footer>
+<script>
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function table(id, rows, cols){const el=document.getElementById(id); if(!rows?.length){el.innerHTML='';return}el.innerHTML='<thead><tr>'+cols.map(c=>'<th>'+esc(c[1])+'</th>').join('')+'</tr></thead><tbody>'+rows.slice(0,150).map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r[c[0]]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody>'}
+function chart(id,type,labels,datasets,opts={}){const el=document.getElementById(id);if(!el||!labels?.length||!window.Chart)return;new Chart(el,{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},...opts}})}
+function showEmpty(id,on){document.getElementById(id).hidden=!on}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')});
+fetch('data/processed/dashboard.json').then(r=>{if(!r.ok)throw Error('데이터 파일 없음');return r.json()}).then(d=>{
+ const stats=d.stats||{}, fac=d.facilities||[], rows=d.nedis||[];
+ document.getElementById('status').textContent='마지막 수집: '+(d.generated_at||'미수집')+' · NEDIS 집계 '+rows.length.toLocaleString()+'행 · 기관정보 '+fac.length.toLocaleString()+'곳';
+ const latestYear=rows.reduce((m,r)=>Math.max(m,Number(r.year)||0),0);
+ const totalUse=rows.filter(r=>Number(r.year)===latestYear&&r.region==='전국'&&/내원환자수|응급실 이용|이용자수/.test(r.indicator)).sort((a,b)=>Number(b.value)-Number(a.value))[0];
+ const severeCount=rows.filter(r=>r.category==='중증응급질환').length;
+ document.getElementById('kpis').innerHTML=[
+  ['응급의료기관',fmt(fac.length),'기관 API에서 수집된 목록'],
+  ['최신 이용 통계',totalUse?fmt(totalUse.value):'자료 준비 중',totalUse?totalUse.year+'년 · '+totalUse.unit:'NEDIS 공개표 추가 필요'],
+  ['중증응급 지표',fmt(severeCount),severeCount?'공개 통계표 지표 행':'공개 통계표 추가 필요'],
+  ['집계자료 기준연도',latestYear||'—',latestYear?'통계포털 공개자료':'현재 저장된 NEDIS 데이터 없음']
+ ].map(x=>'<div class="card"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'</div><div class="sub">'+x[2]+'</div></div>').join('');
+ const years=[...new Set(rows.map(r=>r.year))].sort(); const use=rows.filter(r=>r.category==='응급실 이용'&&r.region==='전국');
+ const indicators=[...new Set(use.map(r=>r.indicator))].slice(0,4);
+ const trendData=indicators.map((name,i)=>({label:name,data:years.map(y=>{const x=use.find(r=>r.year===y&&r.indicator===name);return x?Number(x.value):null}),borderColor:['#1769aa','#148a8a','#e08a27','#8e5aa9'][i],tension:.25,spanGaps:true}));
+ chart('trend','line',years,trendData); chart('useChart','line',years,trendData); showEmpty('useEmpty',!use.length);
+ const severe=rows.filter(r=>r.category==='중증응급질환'); showEmpty('severeEmpty',!severe.length);
+ const severeNames=[...new Set(severe.map(r=>r.indicator))].slice(0,5);
+ chart('severeChart','bar',severeNames,[{label:'최신 값',data:severeNames.map(n=>Number(severe.filter(x=>x.indicator===n).sort((a,b)=>b.year-a.year)[0]?.value)||0),backgroundColor:'#e08a27'}]);
+ table('useTable',use.slice(-100).reverse(),[['year','연도'],['indicator','지표'],['region','지역'],['value','값'],['unit','단위']]);
+ table('severeTable',severe.slice(-100).reverse(),[['year','연도'],['indicator','지표'],['region','지역'],['value','값'],['unit','단위']]);
+ const typeCounts={};fac.forEach(f=>{const k=f.type||'유형 미상';typeCounts[k]=(typeCounts[k]||0)+1});
+ chart('types','doughnut',Object.keys(typeCounts),[{data:Object.values(typeCounts),backgroundColor:['#1769aa','#148a8a','#e08a27','#8e5aa9','#56a3a6']}]);
+ chart('facilityChart','bar',Object.keys(typeCounts),[{label:'기관 수',data:Object.values(typeCounts),backgroundColor:'#1769aa'}],{indexAxis:'y'});
+ table('facilityTable',fac.slice(0,100),[['name','기관명'],['type','기관유형'],['region','지역'],['address','주소'],['phone','대표전화']]);
+ const byRegion={};fac.forEach(f=>{const k=f.region||'지역 미상';byRegion[k]=(byRegion[k]||0)+1});
+ const regionLabels=Object.keys(byRegion).sort((a,b)=>byRegion[b]-byRegion[a]);
+ chart('regionChart','bar',regionLabels,[{label:'기관 수',data:regionLabels.map(k=>byRegion[k]),backgroundColor:'#148a8a'}],{indexAxis:'y'});
+ const regional=rows.filter(r=>r.region!=='전국'); showEmpty('regionEmpty',!regional.length);
+ table('regionTable',regional.slice(-200).reverse(),[['year','연도'],['category','분야'],['indicator','지표'],['region','지역'],['value','값'],['unit','단위']]);
+ const resources=rows.filter(r=>['시설','인력','장비'].includes(r.category)); showEmpty('resourceEmpty',!resources.length);
+ const resNames=[...new Set(resources.map(r=>r.indicator))].slice(0,7);
+ chart('resourceChart','bar',resNames,[{label:'최신 집계값',data:resNames.map(n=>Number(resources.filter(x=>x.indicator===n).sort((a,b)=>b.year-a.year)[0]?.value)||0),backgroundColor:'#148a8a'}]);
+ table('resourceTable',resources.slice(-120).reverse(),[['year','연도'],['category','분야'],['indicator','지표'],['region','지역'],['value','값'],['unit','단위']]);
+ const sourceInfo=(d.sources||[]).map(s=>'<p><b>'+esc(s.name)+'</b>: '+esc(s.note)+'</p>').join('');
+ document.getElementById('overviewNote').innerHTML=(sourceInfo||'<p>수집된 자료가 아직 없습니다. API 키를 등록하고 NEDIS 통계 CSV 파일을 추가하면 자동으로 분석 결과가 표시됩니다.</p>')+'<p>최근 처리된 공개 집계자료만 보여줍니다. 지표 정의와 기준연도를 확인한 뒤 비교해 주세요.</p>';
+}).catch(e=>{document.getElementById('status').textContent='데이터가 아직 준비되지 않았습니다. '+e.message;document.getElementById('kpis').innerHTML='<div class="card wide empty">먼저 GitHub Actions에서 데이터 수집 workflow를 실행하세요. 데이터 파일은 수집이 완료된 뒤 이 대시보드에 반영됩니다.</div>'});
+</script>
+</body></html>
