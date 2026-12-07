@@ -1,0 +1,25 @@
+{
+  "generated_at": null,
+  "stats": {
+    "nedis_rows": 0,
+    "facility_count": 0,
+    "bed_snapshot_rows": 0
+  },
+  "nedis": [],
+  "facilities": [],
+  "beds": [],
+  "api_status": {},
+  "sources": [
+    {
+      "name": "응급의료통계포털 · NEDIS",
+      "note": "공개 통계표 데이터는 아직 추가되지 않았습니다."
+    },
+    {
+      "name": "국립중앙의료원 응급의료 OpenAPI",
+      "note": "GitHub Actions Secret에 API 키를 설정한 뒤 workflow를 실행하세요."
+    }
+  ],
+  "notes": [
+    "이 파일은 실제 통계 값이 아니라 초기 화면 표시용 빈 데이터 구조입니다."
+  ]
+}
