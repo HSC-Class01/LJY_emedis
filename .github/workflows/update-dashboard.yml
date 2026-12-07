@@ -50,6 +50,7 @@ jobs:
           git add data/processed/dashboard.json data/raw/api
           if ! git diff --cached --quiet; then
             git commit -m "Update emergency medical data snapshot"
+            git pull --rebase origin main
             git push
           fi
 
