@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T01:06:55+00:00",
+  "generated_at": "2026-12-07T21:20:55+00:00",
   "stats": {
     "nedis_rows": 0,
     "facility_count": 0,
@@ -9,9 +9,13 @@
   "facilities": [],
   "beds": [],
   "api_status": {
-    "OpenAPI": {
+    "기관 목록": {
       "ok": false,
-      "error": "DATA_GO_KR_SERVICE_KEY Secret 미등록"
+      "error": "HTTP Error 403: Forbidden"
+    },
+    "응급실 실시간 가용병상": {
+      "ok": false,
+      "error": "HTTP Error 403: Forbidden"
     }
   },
   "sources": [
