@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T13:48:38+00:00",
+  "generated_at": "2026-12-20T14:01:42+00:00",
   "stats": {
     "nedis_rows": 0,
     "facility_count": 0,
@@ -11,11 +11,11 @@
   "api_status": {
     "기관 목록": {
       "ok": false,
-      "error": "<urlopen error timed out>"
+      "error": "HTTP Error 403: Forbidden"
     },
     "응급실 실시간 가용병상": {
       "ok": false,
-      "error": "<urlopen error timed out>"
+      "error": "HTTP Error 403: Forbidden"
     }
   },
   "sources": [
